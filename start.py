@@ -86,6 +86,17 @@ async def tools_page(request: Request) -> HTMLResponse:
 async def llms_txt(request: Request) -> PlainTextResponse:
     return PlainTextResponse(_docs.llms_txt(await _suite.all_tools()))
 
+@mcp.custom_route("/privacy", methods=["GET"])
+async def privacy(request: Request) -> HTMLResponse:
+    return _page("privacy.html")
+
+@mcp.custom_route("/.well-known/mcp-registry-auth", methods=["GET"])
+async def registry_auth(request: Request) -> PlainTextResponse:
+    # Public key proving we own truvek.io, so we can publish io.truvek/* to the MCP Registry.
+    # The private key is kept off the server and out of the repo.
+    with open(os.path.join(_static_dir, "mcp-registry-auth"), encoding="utf-8") as f:
+        return PlainTextResponse(f.read())
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health(request: Request) -> JSONResponse:
     return JSONResponse({"status": "ok", "service": "truvek-comply"})
@@ -113,6 +124,9 @@ async def check(request: Request) -> JSONResponse:
 # get_evidence reads a log shared by every caller of this server, so on the
 # hosted endpoint one user could read another's check records. Local installs keep it.
 mcp.remove_tool("get_evidence")
+# With get_evidence gone the log has no reader, so the hosted server keeps nothing.
+from truvek_comply import evidence as _evidence
+_evidence.ENABLED = False
 
 try:
     from contextlib import AsyncExitStack, asynccontextmanager

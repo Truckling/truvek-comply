@@ -225,6 +225,7 @@ PAGE = """<!DOCTYPE html>
         <a href="/comply">Comply</a>
         <a href="/design">Design</a>
         <a href="/llms.txt">llms.txt</a>
+        <a href="/privacy">Privacy</a>
       </div>
     </div>
   </div>

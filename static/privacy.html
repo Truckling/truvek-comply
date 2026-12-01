@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Truvek: privacy</title>
+  <meta name="description" content="What Truvek's hosted MCP servers and website do with the data you send them.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/truvek.css">
+  <style>
+    .policy { max-width: 68ch; }
+    .policy h2 { margin-top: 40px; }
+    .policy h2:first-of-type { margin-top: 0; }
+    .policy p, .policy li { margin-bottom: 12px; }
+    .policy ul { padding-left: 20px; }
+    .policy code { font-size: 14px; overflow-wrap: anywhere; }
+    .updated { color: var(--text-muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<nav class="site" aria-label="Main">
+  <div class="wrap">
+    <div class="nav-inner">
+      <div class="brand">
+        <a href="/" class="logo">Truvek</a>
+        <div class="suite" role="group" aria-label="Truvek products">
+          <a href="/comply">Comply</a>
+          <a href="/design">Design</a>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="/tools">Tools</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main>
+<section>
+  <div class="wrap policy">
+    <h1>Privacy</h1>
+    <p class="lede">Truvek checks the emails you send it and keeps none of them. This page covers the hosted servers at truvek.io/mcp, truvek.io/comply/mcp and design.truvek.io/mcp, the <code>/check</code> API and this website.</p>
+    <p class="updated">Last updated 1 December 2026.</p>
+
+    <h2>What you send us</h2>
+    <p>Tool calls carry whatever your agent puts in them: subject lines, message text, email HTML, layouts, brand details, a website address to read colours from, and optional fields such as a recipient address or campaign ID.</p>
+    <p>We use that content to answer the call and nothing else. It is not written to disk, not logged, not used to train models and not shared. Once the answer is sent, it is gone.</p>
+
+    <h2>What we keep</h2>
+    <ul>
+      <li><strong>Your IP address, for one minute.</strong> Each server counts requests per IP address in memory to enforce the limit of 120 a minute. Each address is cleared from memory soon after it stops making requests, and is never written to disk.</li>
+      <li><strong>Request logs at our host.</strong> Truvek runs on Railway. Like any host, Railway records basic details of each request (time, path, status and IP address) under its own retention policy. Request bodies are not part of those logs.</li>
+      <li><strong>Nothing else.</strong> There are no accounts, cookies, analytics or tracking scripts.</li>
+    </ul>
+
+    <h2>Who else sees it</h2>
+    <ul>
+      <li><strong>The website you point the brand tool at.</strong> <code>design_extract_brand</code> fetches the public web page and stylesheets at the address you give it, from our server, so that site sees a request from Truvek.</li>
+      <li><strong>Between our own servers.</strong> On truvek.io/mcp, Design calls are passed to the Design server over Railway's private network, with your IP address so the rate limit applies to you rather than to us.</li>
+      <li><strong>Google Fonts.</strong> These pages load their fonts from Google, which sees your browser's IP address.</li>
+    </ul>
+
+    <h2>Running it yourself</h2>
+    <p>Both servers are open source under the MIT licence. Installed locally, Truvek Comply keeps an evidence log on your own machine: a fingerprint of each message, its verdict and the rules that fired. That log never leaves your machine, and the hosted server does not keep one.</p>
+
+    <h2>Questions</h2>
+    <p>Open an issue on <a href="https://github.com/Truckling/truvek-comply/issues">GitHub</a>. If this policy changes, this page changes first, with a new date.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="cmy-strip" aria-hidden="true"><span class="cmy-cyan"></span><span class="cmy-magenta"></span><span class="cmy-yellow"></span><span class="cmy-navy"></span></div>
+  <div class="wrap">
+    <div class="foot-inner">
+      <div class="foot-copy">Truvek. MIT licence. Not legal advice.</div>
+      <div class="foot-links">
+        <a href="/tools">Tools</a>
+        <a href="/privacy">Privacy</a>
+        <a href="https://github.com/Truckling/truvek-comply">Comply on GitHub</a>
+        <a href="https://github.com/Truckling/truvek-design">Design on GitHub</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -129,3 +129,27 @@ def test_tools_page_and_llms_txt_cover_every_tool(monkeypatch):
     assert "dialect" in page and "app or braze, default app" in page
     assert "https://truvek.io/mcp" in text and "next_tool" in text
     assert "—" not in page and "—" not in text
+
+
+def test_evidence_log_off_writes_nothing(tmp_path, monkeypatch):
+    from truvek_comply import evidence
+    log = tmp_path / "evidence.jsonl"
+    monkeypatch.setenv("SENDCHECK_LOG", str(log))
+    monkeypatch.setattr(evidence, "ENABLED", False)
+    check_id = evidence.record_check("s", "b", "a@example.com", {"verdict": "pass", "findings": []})
+    assert check_id and not log.exists()
+
+
+def test_every_comply_tool_is_marked_read_only():
+    import asyncio
+    from truvek_comply.suite import comply_tools
+    for tool in asyncio.run(comply_tools()):
+        a = tool.annotations
+        assert a.read_only_hint and a.destructive_hint is False and a.open_world_hint is False, tool.name
+
+
+def test_registry_files_are_valid():
+    import json, pathlib
+    for p in [pathlib.Path("server.json"), *pathlib.Path("registry").glob("*.json")]:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        assert d["name"].startswith("io.truvek/") and len(d["description"]) <= 100, p

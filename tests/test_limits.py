@@ -98,3 +98,13 @@ def test_without_trust_proxy_forwarding_headers_are_ignored():
     app = LimitsMiddleware(ok_app, per_minute=1, trust_proxy=False)
     assert call(app, headers=[(b"x-real-ip", b"1.1.1.1")], client="4.4.4.4")[0] == 200
     assert call(app, headers=[(b"x-real-ip", b"2.2.2.2")], client="4.4.4.4")[0] == 429
+
+
+def test_idle_ips_are_forgotten():
+    # The privacy page says IPs are held only while in use
+    app = LimitsMiddleware(ok_app, per_minute=5)
+    app.allow("7.7.7.7")
+    app._pruned_at -= 120
+    app.hits["7.7.7.7"][-1] -= 120
+    app.allow("8.8.8.8")
+    assert "7.7.7.7" not in app.hits

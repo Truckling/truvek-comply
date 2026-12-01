@@ -16,7 +16,7 @@ from .envelope import envelope, DESIGN_MCP
 
 mcp = MCPServer("truvek-comply")
 
-_read_only = ToolAnnotations(read_only_hint=True, destructive_hint=False)
+_read_only = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
 
 
 def with_next_tool(result: dict) -> dict:
