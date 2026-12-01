@@ -39,6 +39,7 @@ class LimitsMiddleware:
             trust_proxy = os.environ.get("TRUST_PROXY", default).lower() == "true"
         self.trust_proxy = trust_proxy
         self.hits: dict[str, deque] = defaultdict(deque)
+        self._pruned_at = time.monotonic()
 
     def client_ip(self, scope) -> str:
         if self.trust_proxy:
@@ -62,11 +63,16 @@ class LimitsMiddleware:
         if len(window) >= self.per_minute:
             return False, int(WINDOW_SECONDS - (now - window[0])) + 1
         window.append(now)
-        # Drop idle IPs now and then so memory stays flat
-        if len(self.hits) > 10_000:
-            for key in [k for k, v in self.hits.items() if not v or now - v[-1] > WINDOW_SECONDS]:
-                del self.hits[key]
+        # Forget idle IPs at most a minute after the last sweep. The privacy page
+        # (static/privacy.html) promises IPs are held only while in use, in memory only.
+        if now - self._pruned_at > WINDOW_SECONDS:
+            self.prune(now)
         return True, 0
+
+    def prune(self, now: float) -> None:
+        for key in [k for k, v in self.hits.items() if not v or now - v[-1] > WINDOW_SECONDS]:
+            del self.hits[key]
+        self._pruned_at = now
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":

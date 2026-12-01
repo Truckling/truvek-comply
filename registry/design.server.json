@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.truvek/design",
+  "title": "Truvek Design",
+  "description": "Turn a brief or screenshot into email HTML for every inbox, and check any email HTML for faults.",
+  "version": "1.0.0",
+  "websiteUrl": "https://truvek.io/design",
+  "repository": {
+    "url": "https://github.com/Truckling/truvek-design",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://design.truvek.io/mcp"
+    }
+  ]
+}

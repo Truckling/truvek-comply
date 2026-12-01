@@ -3,6 +3,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from .rules import RULESET_VERSION
 
+# Local installs keep an evidence log the user can read back with get_evidence.
+# The hosted server turns this off: get_evidence is removed there, so nobody could
+# read the log, and keeping data with no use is collecting more than we need.
+ENABLED = True
+
 
 def _log_path() -> Path:
     p = Path(os.environ.get("SENDCHECK_LOG", str(Path.home() / ".sendcheck" / "evidence.jsonl")))
@@ -13,6 +18,8 @@ def _log_path() -> Path:
 def record_check(subject: str, body: str, recipient: str, result: dict, campaign_id: str = "") -> str:
     """Write one line to the evidence log. Returns check_id."""
     check_id = str(uuid.uuid4())
+    if not ENABLED:
+        return check_id
     content_hash = hashlib.sha256(f"{subject}\n{body}\n{recipient}".encode()).hexdigest()
     entry = {
         "check_id": check_id,
