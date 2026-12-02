@@ -19,7 +19,8 @@ TOOL_DOCS = {
     "design_lint": ("Findings for existing email HTML, each with the rule, the line and the fix.", "design_autofix for fixable errors, design_lint after fixing by hand, then comply_check_message for marketing email or deliver_send_requirements for transactional"),
     "design_autofix": ("The HTML with mechanical issues fixed, what changed, and what is left to fix by hand.", "design_lint"),
     "design_explain_rule": ("Why a lint rule exists, which clients it affects and how to fix it.", "design_lint"),
-    "deliver_send_requirements": ("Headers, DNS records and a code snippet for sending through Resend, SES, Postmark, SendGrid, Nodemailer or Mailgun.", "None. This is the end of the loop."),
+    "deliver_send_requirements": ("Headers, DNS records and a code snippet for sending through Resend, SES, Postmark, SendGrid, Nodemailer or Mailgun.", "deliver_check_dns"),
+    "deliver_check_dns": ("What the sending domain's SPF, DMARC, DKIM and MX records will do to delivery, each finding with the record name and the fix.", "deliver_check_dns again after changing DNS. None once it passes: this is the end of the loop."),
     "comply_check_message": ("Findings by law (Spam Act, CAN-SPAM, CASL, GDPR and ePrivacy, TCPA), the message classification and a check_id.", "comply_check_message after fixing a block, otherwise deliver_send_requirements"),
     "comply_classify_message": ("Whether the message counts as marketing, transactional or transactional with promotion, and why.", "comply_check_message"),
     "comply_explain_rule": ("The law section, what it requires and how to fix it, for one rule.", "comply_check_message"),
@@ -30,7 +31,7 @@ LOOP = [
     ("Build", "design_compile", "Describe the email as a layout. Get HTML for your platform."),
     ("Check the design", "design_lint", "Check any email HTML for what breaks in Outlook, Gmail, on phones and in dark mode."),
     ("Check the words", "comply_check_message", "Check the words against spam and privacy law."),
-    ("Set up sending", "deliver_send_requirements", "Get the headers and DNS your sender needs."),
+    ("Set up sending", "deliver_send_requirements", "Get the headers your sender needs, then check the domain's DNS with deliver_check_dns."),
 ]
 
 
@@ -170,15 +171,13 @@ PAGE = """<!DOCTYPE html>
 <nav class="site" aria-label="Main">
   <div class="wrap">
     <div class="nav-inner">
-      <div class="brand">
-        <a href="/" class="logo">Truvek</a>
-        <div class="suite" role="group" aria-label="Truvek products">
-          <a href="/comply">Comply</a>
-          <a href="/design">Design</a>
-        </div>
-      </div>
+      <a href="/" class="logo">Truvek</a>
       <div class="nav-links">
+        <a href="/design">Design</a>
+        <a href="/comply">Comply</a>
+        <a href="/#deliver">Deliver</a>
         <a href="/tools" aria-current="page">Tools</a>
+        <a href="/#connect">Connect</a>
         <a href="/llms.txt">llms.txt</a>
       </div>
     </div>
