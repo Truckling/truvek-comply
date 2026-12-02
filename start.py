@@ -86,6 +86,19 @@ async def tools_page(request: Request) -> HTMLResponse:
 async def llms_txt(request: Request) -> PlainTextResponse:
     return PlainTextResponse(_docs.llms_txt(await _suite.all_tools()))
 
+@mcp.custom_route("/design/mcp", methods=["GET", "POST", "DELETE"])
+async def design_mcp(request: Request) -> Response:
+    # Truvek Design on truvek.io, relayed over Railway's private network (suite.relay_design).
+    # https://design.truvek.io/mcp keeps working for existing installs.
+    import asyncio
+    headers = {k.lower(): v for k, v in request.headers.items()}
+    client_ip = request.scope.get("state", {}).get("client_ip")
+    try:
+        status, out, body = await asyncio.to_thread(_suite.relay_design, request.method, await request.body(), headers, client_ip)
+    except Exception:
+        return JSONResponse({"error": "Truvek Design is unreachable right now. Retry in a minute, or connect to https://design.truvek.io/mcp directly."}, status_code=502)
+    return Response(body, status_code=status, headers=out)
+
 @mcp.custom_route("/privacy", methods=["GET"])
 async def privacy(request: Request) -> HTMLResponse:
     return _page("privacy.html")

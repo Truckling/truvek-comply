@@ -100,6 +100,7 @@ Claude will call Truvek Comply and return a verdict (**pass**, **review** or **b
 |----------|----------------|
 | `https://truvek.io/mcp` | Every Truvek tool: `comply_*` from this package, `design_*` and `deliver_*` relayed to Truvek Design |
 | `https://truvek.io/comply/mcp` | Comply only, with the tool names above |
+| `https://truvek.io/design/mcp` | Design only, relayed to Truvek Design (`https://design.truvek.io/mcp` also works) |
 | `POST https://truvek.io/check` | JSON API: `subject`, `body`, `channel`, `consent`, `sender_identified` |
 | `https://truvek.io/tools` | Reference for every tool: inputs, outputs and the next tool |
 | `https://truvek.io/llms.txt` | The same reference for agents |
@@ -138,6 +139,7 @@ Every tool, in Comply and in Design, returns the same fields first:
 design_compile(layout, dialect)               # repeat until the verdict is not block
 comply_check_message(subject, body, consent)
 deliver_send_requirements(provider)           # if your app sends its own mail
+deliver_check_dns(domain)                     # then check the sending domain
 ```
 
 ## Background

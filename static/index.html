@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Truvek: tools for AI agents that send email</title>
-  <meta name="description" content="One MCP endpoint for agents that send email. Build email HTML, check it displays properly in every inbox, check the words against spam and privacy law, then set up sending.">
+  <title>Truvek: stop your agent shipping broken emails</title>
+  <meta name="description" content="One MCP endpoint for agents that send email. Compile Outlook-safe HTML, run 51 rendering checks, check the words against AU, US, CA and EU law, and check the sending domain before anything goes out.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -21,6 +21,7 @@
     .steps li::before { content: counter(step); grid-row: span 3; font-weight: 700; font-size: 20px; line-height: 1.2; }
     .steps h3 { font-size: 16px; font-weight: 700; margin: 0; }
     .steps code { font-size: 13px; color: var(--cyan-ink); overflow-wrap: anywhere; }
+    .steps .tool-names { display: flex; flex-wrap: wrap; gap: 0 12px; }
     .steps p { font-size: 14px; color: var(--text-muted); }
     .proof-foot { font-size: 14px; color: var(--text-muted); padding: 14px 24px; border-top: 1px solid var(--rule-light); }
     .proof-foot code { font-size: 13px; color: var(--press-navy); }
@@ -42,6 +43,22 @@
     .connect code { font-size: 13px; overflow-wrap: anywhere; }
     .connect span { color: var(--text-muted); font-size: 15px; }
     @media (max-width: 700px) { .connect li { grid-template-columns: 1fr; gap: 2px; } }
+    /* the comparison: real tool output on both sides */
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 28px; }
+    .compare > * { min-width: 0; }
+    .compare h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .compare .verdict-line { font-size: 14px; margin-bottom: 12px; }
+    .compare .verdict-line code { font-size: 13px; }
+    .compare .v-block { color: var(--magenta-ink); font-weight: 700; }
+    .compare .v-pass { color: var(--cyan-ink); font-weight: 700; }
+    .compare ul { list-style: none; border-top: 1px solid var(--rule-light); }
+    .compare li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule-light); font-size: 14px; }
+    .compare li code { font-size: 13px; color: var(--text-muted); }
+    .compare .after li { grid-template-columns: 1fr; }
+    .compare .source { font-size: 13px; color: var(--text-muted); margin-top: 10px; }
+    @media (max-width: 760px) { .compare { grid-template-columns: 1fr; } }
+    .wrap-json { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .capture { font-size: 13px; color: var(--text-muted); padding-top: 14px; }
     .shape-grid { display: grid; grid-template-columns: 2fr 3fr; gap: 56px; align-items: start; }
     .shape-grid > * { min-width: 0; }
     @media (max-width: 860px) { .shape-grid { grid-template-columns: 1fr; gap: 24px; } }
@@ -52,16 +69,13 @@
 <nav class="site" aria-label="Main">
   <div class="wrap">
     <div class="nav-inner">
-      <div class="brand">
-        <a href="/" class="logo" aria-current="page">Truvek</a>
-        <div class="suite" role="group" aria-label="Truvek products">
-          <a href="/comply">Comply</a>
-          <a href="/design">Design</a>
-        </div>
-      </div>
+      <a href="/" class="logo" aria-current="page">Truvek</a>
       <div class="nav-links">
+        <a href="/design">Design</a>
+        <a href="/comply">Comply</a>
+        <a href="/#deliver">Deliver</a>
         <a href="/tools">Tools</a>
-        <a href="#connect">Connect</a>
+        <a href="/#connect">Connect</a>
         <a href="/llms.txt">llms.txt</a>
       </div>
     </div>
@@ -73,8 +87,8 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <h1>Tools for agents that send email.</h1>
-        <p class="lede">One MCP endpoint covers the whole job. Your agent builds the email, checks it displays properly in every inbox, checks the words against spam and privacy law, then sets up the send.</p>
+        <h1>Stop your agent shipping broken emails.</h1>
+        <p class="lede">One MCP endpoint for email HTML, inbox checks, spam law and sending setup. Compile Outlook-safe HTML from a screenshot or brief, run 51 rendering checks, check the words against Australian, US, Canadian and EU law, and check the sending domain before anything goes out.</p>
         <div class="btn-row">
           <a href="https://claude.ai/settings/integrations?url=https%3A%2F%2Ftruvek.io%2Fmcp" class="btn-primary">Add to Claude</a>
           <a href="/tools" class="btn-secondary">Tool reference</a>
@@ -109,8 +123,8 @@
             </li>
             <li>
               <h3>Set up sending</h3>
-              <code>deliver_send_requirements</code>
-              <p>List-Unsubscribe headers, one-click unsubscribe and DNS for Resend, SES, Postmark and others.</p>
+              <span class="tool-names"><code>deliver_send_requirements</code> <code>deliver_check_dns</code></span>
+              <p>One-click unsubscribe headers and send code for Resend, SES, Postmark and others, then a live check of the domain's SPF, DKIM and DMARC.</p>
             </li>
           </ol>
           <p class="proof-foot">Each step returns <code>verdict</code>, <code>findings</code> and <code>next_tool</code>, so the agent knows what to call next.</p>
@@ -121,9 +135,40 @@
   </div>
 </section>
 
+<section id="compare">
+  <div class="wrap">
+    <h2>What your agent writes, and what Truvek compiles</h2>
+    <p class="lede">Both sides are real <code>design_lint</code> results.</p>
+    <div class="compare">
+      <div>
+        <h3>HTML written the usual AI way</h3>
+        <p class="verdict-line">Verdict <span class="v-block">block</span>: 14 errors, 11 warnings</p>
+        <ul>
+          <li><code>line 4</code><span>Flexbox layout. Outlook for Windows ignores it and the columns collapse.</span></li>
+          <li><code>line 2</code><span>Stylesheet link. Gmail strips it, so the email arrives unstyled.</span></li>
+          <li><code>line 5</code><span>Inline SVG. Gmail and Outlook drop it.</span></li>
+          <li><code>line 9</code><span>Unrendered <code>${order.id}</code> in the copy.</span></li>
+        </ul>
+        <p class="source">Flexbox, a stylesheet link and a template literal, as AI coding tools tend to write them. <a href="https://github.com/Truckling/truvek-design/blob/main/test/fixtures/ai-generated.html">See the test email</a>.</p>
+      </div>
+      <div class="after">
+        <h3>The same kind of email from <code>design_compile</code></h3>
+        <p class="verdict-line">Verdict <span class="v-pass">pass</span>: 0 errors</p>
+        <ul>
+          <li>Tables Outlook can render, with ghost tables around the columns</li>
+          <li>Buttons drawn in VML so they keep their shape in Outlook</li>
+          <li>Dark mode styles and a preheader</li>
+          <li>A plain-text version alongside the HTML</li>
+        </ul>
+        <p class="source">One warning remains: the example layout still uses placeholder images.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="products">
   <div class="wrap">
-    <h2>Two products behind one endpoint</h2>
+    <h2>Three pillars behind one endpoint</h2>
     <ul class="products">
       <li>
         <h3>Design</h3>
@@ -141,6 +186,14 @@
         </div>
         <a href="/comply">About Comply</a>
       </li>
+      <li id="deliver">
+        <h3>Deliver</h3>
+        <div>
+          <p>Gets an app that sends its own email past Gmail, Yahoo and Outlook. One-click unsubscribe headers and send code for your provider, and a live check of the sending domain's SPF, DKIM, DMARC and MX records.</p>
+          <p class="tools-line"><code>deliver_send_requirements</code>, <code>deliver_check_dns</code></p>
+        </div>
+        <a href="/tools#deliver_check_dns">Deliver tools</a>
+      </li>
     </ul>
   </div>
 </section>
@@ -153,16 +206,16 @@
         <p class="lede">Every response leads with a verdict, a list of findings and the tool to call next. An agent can gate on <code>block</code>, fix what each finding says, and follow <code>next_tool</code> to the end of the loop.</p>
         <p><a href="/tools">See every tool, its inputs and outputs</a></p>
       </div>
-<pre class="code-block">{
+<pre class="code-block wrap-json">{
   "verdict": "block",
   "findings": [{
-    "rule": "unsubscribe_missing",
-    "title": "Unsubscribe link missing",
-    "scope": "AU, US, CA, EU",
-    "line": null,
-    "fix": "Add a working unsubscribe link."
+    "rule": "css-flex-grid",
+    "title": "Flexbox or CSS grid layout",
+    "scope": "outlook",
+    "line": 4,
+    "fix": "Use role=\"presentation\" tables, or hybrid inline-block columns wrapped in Outlook ghost tables (what Truvek's columns module emits)."
   }],
-  "next_tool": "comply_check_message"
+  "next_tool": "design_autofix"
 }</pre>
     </div>
   </div>
@@ -175,7 +228,7 @@
       <li><span>Claude Code</span><code>claude mcp add --transport http truvek https://truvek.io/mcp</code></li>
       <li><span>Claude.ai and other MCP clients</span><code>https://truvek.io/mcp</code></li>
       <li><span>Comply only</span><code>https://truvek.io/comply/mcp</code></li>
-      <li><span>Design only</span><code>https://design.truvek.io/mcp</code></li>
+      <li><span>Design only</span><code>https://truvek.io/design/mcp</code></li>
       <li><span>Plain HTTP content check</span><code>POST https://truvek.io/check</code></li>
       <li><span>For agents reading the docs</span><code><a href="/llms.txt">https://truvek.io/llms.txt</a></code></li>
     </ul>
@@ -187,7 +240,9 @@
   <div class="cmy-strip" aria-hidden="true"><span class="cmy-cyan"></span><span class="cmy-magenta"></span><span class="cmy-yellow"></span><span class="cmy-navy"></span></div>
   <div class="wrap">
     <div class="foot-inner">
-      <div class="foot-copy">Truvek. MIT licence. Not legal advice.</div>
+      <div class="foot-copy">Truvek. MIT licence. Not legal advice.
+        <p class="capture">Need higher rate limits, hosted send protection, or Truvek wired into AJO, Salesforce Marketing Cloud or Braze? <a href="https://github.com/Truckling/truvek-comply/issues/new">Tell us</a>.</p>
+      </div>
       <div class="foot-links">
         <a href="/tools">Tools</a>
         <a href="/privacy">Privacy</a>

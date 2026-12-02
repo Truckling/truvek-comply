@@ -74,6 +74,7 @@
     .suite-loop .c { color: var(--rule-slate); }
     .nav-links a { color: var(--text-muted); }
     .nav-links a:hover { color: var(--press-navy); text-decoration: none; }
+    .nav-links a[aria-current="page"] { color: var(--press-navy); font-weight: 500; }
 
     /* ---- hero ---- */
     .hero { padding: 48px 0 0; }
@@ -445,19 +446,14 @@
 <nav>
   <div class="wrap">
     <div class="nav-inner">
-      <div class="brand">
-        <a href="/" class="logo">Truvek</a>
-        <div class="suite" role="group" aria-label="Truvek products">
-          <a href="/comply" aria-current="page">Comply</a>
-          <a href="/design">Design</a>
-        </div>
-      </div>
+      <a href="/" class="logo">Truvek</a>
       <div class="nav-links">
-        <a href="#rules">Rules</a>
-        <a href="#try">Try it</a>
-        <a href="#api">API</a>
-        <a href="https://github.com/Truckling/truvek-comply">GitHub</a>
-        <a href="https://pypi.org/project/truvek-comply/">PyPI</a>
+        <a href="/design">Design</a>
+        <a href="/comply" aria-current="page">Comply</a>
+        <a href="/#deliver">Deliver</a>
+        <a href="/tools">Tools</a>
+        <a href="/#connect">Connect</a>
+        <a href="/llms.txt">llms.txt</a>
       </div>
     </div>
   </div>

@@ -34,7 +34,7 @@ TOOL_CACHE_SECONDS = 300
 COMPLY_PREFIX = "comply_"
 
 INSTRUCTIONS = """Truvek is a suite of tools for AI agents that send email.
-The loop: build the email with design_compile (or check existing HTML with design_lint), fix findings until the verdict is not "block", check the content with comply_check_message, then call deliver_send_requirements if your app sends its own mail.
+The loop: build the email with design_compile (or check existing HTML with design_lint), fix findings until the verdict is not "block", check the content with comply_check_message, then call deliver_send_requirements and deliver_check_dns if your app sends its own mail.
 Every tool returns verdict, findings (rule, title, scope, line, fix) and next_tool, the tool to call next."""
 
 # Comply's tools, keyed by their name on /comply/mcp.
@@ -115,6 +115,33 @@ class DesignClient:
 
 
 design = DesignClient()
+
+# Headers an MCP client needs Design to see. Nothing else is passed on.
+RELAY_REQUEST_HEADERS = ("content-type", "accept", "authorization", "mcp-protocol-version", "mcp-session-id", "last-event-id")
+RELAY_RESPONSE_HEADERS = ("content-type", "mcp-session-id", "mcp-protocol-version", "www-authenticate", "retry-after", "allow")
+RELAY_MAX_RESPONSE_BYTES = 5_000_000
+
+
+def relay_design(method: str, body: bytes, headers: dict, client_ip: str | None, url: str = DESIGN_MCP_URL) -> tuple[int, dict, bytes]:
+    """Pass one HTTP request to Design's MCP endpoint unchanged, for https://truvek.io/design/mcp.
+
+    A relay, not a redirect: MCP clients don't reliably follow redirects on POST, and existing
+    installs of https://design.truvek.io/mcp keep working. Design is stateless, so each request
+    stands alone. Run it in a thread (urllib blocks)."""
+    out = {k: v for k, v in headers.items() if k in RELAY_REQUEST_HEADERS}
+    if client_ip:
+        out["x-real-ip"] = client_ip  # Design rate limits the caller, not this server
+    req = urllib.request.Request(url, data=body or None, headers=out, method=method)
+    try:
+        res = urllib.request.urlopen(req, timeout=DESIGN_TIMEOUT_SECONDS)
+    except urllib.error.HTTPError as exc:
+        res = exc
+    with res:
+        data = res.read(RELAY_MAX_RESPONSE_BYTES + 1)
+        if len(data) > RELAY_MAX_RESPONSE_BYTES:
+            return 502, {"content-type": "application/json"}, b'{"error":"Truvek Design sent a response too large to relay. Connect to https://design.truvek.io/mcp directly."}'
+        keep = {k.lower(): v for k, v in res.headers.items() if k.lower() in RELAY_RESPONSE_HEADERS}
+        return res.status if hasattr(res, "status") else res.code, keep, data
 
 
 async def comply_tools() -> list[Tool]:
