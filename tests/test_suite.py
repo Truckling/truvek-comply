@@ -134,7 +134,7 @@ def test_tools_page_and_llms_txt_cover_every_tool(monkeypatch):
 def test_evidence_log_off_writes_nothing(tmp_path, monkeypatch):
     from truvek_comply import evidence
     log = tmp_path / "evidence.jsonl"
-    monkeypatch.setenv("SENDCHECK_LOG", str(log))
+    monkeypatch.setenv("TRUVEK_COMPLY_LOG", str(log))
     monkeypatch.setattr(evidence, "ENABLED", False)
     check_id = evidence.record_check("s", "b", "a@example.com", {"verdict": "pass", "findings": []})
     assert check_id and not log.exists()

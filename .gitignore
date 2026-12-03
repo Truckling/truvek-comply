@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .env
 ~/.sendcheck/
+~/.truvek-comply/
 dist/
 build/
 scripts/emails.jsonl

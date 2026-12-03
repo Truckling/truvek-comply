@@ -1,9 +1,9 @@
-# server.py — MCP server entry point for SendCheck
+# server.py: MCP server entry point for Truvek Comply
 # Supports both local stdio transport (Claude Desktop / Claude Code)
 # and remote streamable-http transport (hosted deployment).
 #
-# Local:  sendcheck                           (stdio, default)
-# Hosted: sendcheck --transport http          (streamable-http on $PORT)
+# Local:  truvek-comply                       (stdio, default)
+# Hosted: truvek-comply --transport http      (streamable-http on $PORT)
 
 import os
 import argparse
@@ -106,7 +106,7 @@ def explain_rule(rule_id: str) -> dict:
 )
 def list_rules() -> dict:
     """
-    Return all compliance rules known to SendCheck.
+    Return all compliance rules known to Truvek Comply.
 
     Covers Spam Act 2003 (AU), CAN-SPAM (US), CASL (CA), and GDPR/ePrivacy (EU).
     Includes rule IDs, severity levels, law sections, jurisdiction tags, and fix guidance.
@@ -129,7 +129,7 @@ def get_evidence(check_id: str = "", campaign_id: str = "", limit: int = 20) -> 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="SendCheck MCP server")
+    parser = argparse.ArgumentParser(description="Truvek Comply MCP server")
     parser.add_argument(
         "--transport",
         choices=["stdio", "http"],
