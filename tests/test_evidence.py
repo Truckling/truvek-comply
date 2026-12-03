@@ -25,7 +25,7 @@ class TestRecordCheck:
     def test_writes_one_line(self, tmp_path, monkeypatch):
         """record_check should write exactly one JSON line to the log file."""
         log_file = tmp_path / "evidence.jsonl"
-        monkeypatch.setenv("SENDCHECK_LOG", str(log_file))
+        monkeypatch.setenv("TRUVEK_COMPLY_LOG", str(log_file))
 
         result = _make_result()
         record_check("Subject", "Body", "test@example.com", result)
@@ -36,7 +36,7 @@ class TestRecordCheck:
     def test_line_is_valid_json(self, tmp_path, monkeypatch):
         """The written line must be valid JSON."""
         log_file = tmp_path / "evidence.jsonl"
-        monkeypatch.setenv("SENDCHECK_LOG", str(log_file))
+        monkeypatch.setenv("TRUVEK_COMPLY_LOG", str(log_file))
 
         result = _make_result()
         record_check("Subject", "Body", "test@example.com", result)
@@ -48,7 +48,7 @@ class TestRecordCheck:
     def test_returns_check_id(self, tmp_path, monkeypatch):
         """record_check should return a non-empty string check_id."""
         log_file = tmp_path / "evidence.jsonl"
-        monkeypatch.setenv("SENDCHECK_LOG", str(log_file))
+        monkeypatch.setenv("TRUVEK_COMPLY_LOG", str(log_file))
 
         result = _make_result()
         check_id = record_check("Subject", "Body", "test@example.com", result)
@@ -59,7 +59,7 @@ class TestRecordCheck:
     def test_original_text_not_in_log(self, tmp_path, monkeypatch):
         """Subject, body, and recipient text must NOT appear in the log — only the hash."""
         log_file = tmp_path / "evidence.jsonl"
-        monkeypatch.setenv("SENDCHECK_LOG", str(log_file))
+        monkeypatch.setenv("TRUVEK_COMPLY_LOG", str(log_file))
 
         subject = "Super secret subject line"
         body = "Super secret body content that should never appear"
@@ -81,7 +81,7 @@ class TestGetEvidence:
     def test_get_by_check_id(self, tmp_path, monkeypatch):
         """get_evidence with a check_id should return only the matching entry."""
         log_file = tmp_path / "evidence.jsonl"
-        monkeypatch.setenv("SENDCHECK_LOG", str(log_file))
+        monkeypatch.setenv("TRUVEK_COMPLY_LOG", str(log_file))
 
         result = _make_result()
         check_id = record_check("Sub1", "Body1", "a@example.com", result)
@@ -94,7 +94,7 @@ class TestGetEvidence:
     def test_get_by_campaign_id(self, tmp_path, monkeypatch):
         """get_evidence with a campaign_id should return all entries for that campaign."""
         log_file = tmp_path / "evidence.jsonl"
-        monkeypatch.setenv("SENDCHECK_LOG", str(log_file))
+        monkeypatch.setenv("TRUVEK_COMPLY_LOG", str(log_file))
 
         result = _make_result()
         record_check("Sub1", "Body1", "a@example.com", result, campaign_id="camp-123")
@@ -109,7 +109,7 @@ class TestGetEvidence:
     def test_get_all_recent_when_no_filter(self, tmp_path, monkeypatch):
         """get_evidence with no filters should return recent entries up to limit."""
         log_file = tmp_path / "evidence.jsonl"
-        monkeypatch.setenv("SENDCHECK_LOG", str(log_file))
+        monkeypatch.setenv("TRUVEK_COMPLY_LOG", str(log_file))
 
         result = _make_result()
         for i in range(5):
@@ -121,7 +121,7 @@ class TestGetEvidence:
     def test_returns_empty_list_for_missing_log(self, tmp_path, monkeypatch):
         """get_evidence should return an empty list if the log file does not exist yet."""
         log_file = tmp_path / "nonexistent.jsonl"
-        monkeypatch.setenv("SENDCHECK_LOG", str(log_file))
+        monkeypatch.setenv("TRUVEK_COMPLY_LOG", str(log_file))
 
         entries = get_evidence()
         assert entries == []
@@ -129,7 +129,7 @@ class TestGetEvidence:
     def test_entry_has_expected_keys(self, tmp_path, monkeypatch):
         """Each log entry should contain the required fields."""
         log_file = tmp_path / "evidence.jsonl"
-        monkeypatch.setenv("SENDCHECK_LOG", str(log_file))
+        monkeypatch.setenv("TRUVEK_COMPLY_LOG", str(log_file))
 
         result = _make_result()
         check_id = record_check("Sub", "Body", "x@example.com", result)
@@ -139,3 +139,25 @@ class TestGetEvidence:
         entry = entries[0]
         for key in ("check_id", "ts", "content_hash", "verdict", "rule_ids", "ruleset_version"):
             assert key in entry, f"Missing key '{key}' in log entry"
+
+
+class TestLogPath:
+
+    def test_old_env_name_still_works(self, tmp_path, monkeypatch):
+        """Installs from before the rename set SENDCHECK_LOG; their log keeps its place."""
+        from truvek_comply.evidence import _log_path
+        monkeypatch.delenv("TRUVEK_COMPLY_LOG", raising=False)
+        monkeypatch.setenv("SENDCHECK_LOG", str(tmp_path / "old.jsonl"))
+        assert _log_path() == tmp_path / "old.jsonl"
+
+    def test_new_default_and_legacy_folder(self, tmp_path, monkeypatch):
+        """New installs log under ~/.truvek-comply; an existing ~/.sendcheck log is kept in use."""
+        from pathlib import Path
+        from truvek_comply.evidence import _log_path
+        monkeypatch.delenv("TRUVEK_COMPLY_LOG", raising=False)
+        monkeypatch.delenv("SENDCHECK_LOG", raising=False)
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        assert _log_path() == tmp_path / ".truvek-comply" / "evidence.jsonl"
+        (tmp_path / ".sendcheck").mkdir()
+        (tmp_path / ".sendcheck" / "evidence.jsonl").write_text("")
+        assert _log_path() == tmp_path / ".sendcheck" / "evidence.jsonl"

@@ -1,5 +1,5 @@
 """
-gmail_test.py — Pull marketing emails from Gmail and run them through SendCheck.
+gmail_test.py — Pull marketing emails from Gmail and run them through Truvek Comply.
 
 Usage:
     python gmail_test.py                  # checks last 20 emails in inbox
@@ -20,7 +20,7 @@ from datetime import datetime
 # Force UTF-8 output so emoji in subject lines don't crash on Windows
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-# Add the project root to the path so we can import sendcheck
+# Add the project root to the path so we can import truvek_comply
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from google.auth.transport.requests import Request
@@ -147,7 +147,7 @@ def print_report(results, output_file):
     counts = {"pass": 0, "review": 0, "block": 0}
     lines = []
 
-    lines.append(f"SendCheck Gmail Report — {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    lines.append(f"Truvek Comply Gmail Report — {datetime.now().strftime('%Y-%m-%d %H:%M')}")
     lines.append(f"Emails checked: {len(results)}")
     lines.append("")
     lines.append(f"{'VERDICT':<8} {'TYPE':<30} {'SUBJECT':<55} SENDER")
@@ -175,7 +175,7 @@ def print_report(results, output_file):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Test SendCheck against real Gmail emails.")
+    parser = argparse.ArgumentParser(description="Test Truvek Comply against real Gmail emails.")
     parser.add_argument("--label", default="INBOX", help="Gmail label to fetch from (default: INBOX)")
     parser.add_argument("--max", type=int, default=20, help="Max number of emails to check (default: 20)")
     args = parser.parse_args()

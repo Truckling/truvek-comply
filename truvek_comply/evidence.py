@@ -10,7 +10,14 @@ ENABLED = True
 
 
 def _log_path() -> Path:
-    p = Path(os.environ.get("SENDCHECK_LOG", str(Path.home() / ".sendcheck" / "evidence.jsonl")))
+    # TRUVEK_COMPLY_LOG sets the path. SENDCHECK_LOG and ~/.sendcheck are the names from
+    # before the rename, still honoured so an existing local log is not left behind.
+    env = os.environ.get("TRUVEK_COMPLY_LOG") or os.environ.get("SENDCHECK_LOG")
+    if env:
+        p = Path(env)
+    else:
+        legacy = Path.home() / ".sendcheck" / "evidence.jsonl"
+        p = legacy if legacy.exists() else Path.home() / ".truvek-comply" / "evidence.jsonl"
     p.parent.mkdir(parents=True, exist_ok=True)
     return p
 
