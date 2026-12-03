@@ -3,7 +3,7 @@
   "name": "io.truvek/design",
   "title": "Truvek Design",
   "description": "Turn a brief or screenshot into email HTML for every inbox, and check any email HTML for faults.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://truvek.io/design",
   "repository": {
     "url": "https://github.com/Truckling/truvek-design",
@@ -12,7 +12,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://design.truvek.io/mcp"
+      "url": "https://truvek.io/design/mcp"
     }
   ]
 }
