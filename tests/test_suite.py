@@ -196,3 +196,9 @@ def test_docs_cover_the_dns_check():
     from truvek_comply.docs import TOOL_DOCS
     assert TOOL_DOCS["deliver_send_requirements"][1] == "deliver_check_dns"
     assert "deliver_check_dns" in TOOL_DOCS
+
+
+def test_docs_cover_the_code_scan():
+    from truvek_comply.docs import LOOP, TOOL_DOCS
+    assert "deliver_scan_comms_code" in TOOL_DOCS
+    assert any("deliver_scan_comms_code" in step[2] for step in LOOP)

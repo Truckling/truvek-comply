@@ -123,8 +123,8 @@
             </li>
             <li>
               <h3>Set up sending</h3>
-              <span class="tool-names"><code>deliver_send_requirements</code> <code>deliver_check_dns</code></span>
-              <p>One-click unsubscribe headers and send code for Resend, SES, Postmark and others, then a live check of the domain's SPF, DKIM and DMARC.</p>
+              <span class="tool-names"><code>deliver_send_requirements</code> <code>deliver_check_dns</code> <code>deliver_scan_comms_code</code></span>
+              <p>One-click unsubscribe headers and send code for Resend, SES, Postmark and others, a live check of the domain's SPF, DKIM and DMARC, then a scan of the sending code for leaked keys.</p>
             </li>
           </ol>
           <p class="proof-foot">Each step returns <code>verdict</code>, <code>findings</code> and <code>next_tool</code>, so the agent knows what to call next.</p>
@@ -189,8 +189,8 @@
       <li id="deliver">
         <h3>Deliver</h3>
         <div>
-          <p>Gets an app that sends its own email past Gmail, Yahoo and Outlook. One-click unsubscribe headers and send code for your provider, and a live check of the sending domain's SPF, DKIM, DMARC and MX records.</p>
-          <p class="tools-line"><code>deliver_send_requirements</code>, <code>deliver_check_dns</code></p>
+          <p>Gets an app that sends its own email past Gmail, Yahoo and Outlook. One-click unsubscribe headers and send code for your provider, a live check of the sending domain's SPF, DKIM, DMARC and MX records, and a scan of your sending code for leaked keys, missing suppression checks and duplicate sends.</p>
+          <p class="tools-line"><code>deliver_send_requirements</code>, <code>deliver_check_dns</code>, <code>deliver_scan_comms_code</code></p>
         </div>
         <a href="/tools#deliver_check_dns">Deliver tools</a>
       </li>

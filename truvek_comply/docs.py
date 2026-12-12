@@ -21,6 +21,7 @@ TOOL_DOCS = {
     "design_explain_rule": ("Why a lint rule exists, which clients it affects and how to fix it.", "design_lint"),
     "deliver_send_requirements": ("Headers, DNS records and a code snippet for sending through Resend, SES, Postmark, SendGrid, Nodemailer or Mailgun.", "deliver_check_dns"),
     "deliver_check_dns": ("What the sending domain's SPF, DMARC, DKIM and MX records will do to delivery, each finding with the record name and the fix.", "deliver_check_dns again after changing DNS. None once it passes: this is the end of the loop."),
+    "deliver_scan_comms_code": ("Leaked or browser-exposed sending keys (masked), .env files missing from .gitignore, and sends with no suppression check, idempotency key or bounce webhook, each with the file, line and fix.", "deliver_scan_comms_code again after fixing. None once it passes."),
     "comply_check_message": ("Findings by law (Spam Act, CAN-SPAM, CASL, GDPR and ePrivacy, TCPA), the message classification and a check_id.", "comply_check_message after fixing a block, otherwise deliver_send_requirements"),
     "comply_classify_message": ("Whether the message counts as marketing, transactional or transactional with promotion, and why.", "comply_check_message"),
     "comply_explain_rule": ("The law section, what it requires and how to fix it, for one rule.", "comply_check_message"),
@@ -31,7 +32,7 @@ LOOP = [
     ("Build", "design_compile", "Describe the email as a layout. Get HTML for your platform."),
     ("Check the design", "design_lint", "Check any email HTML for what breaks in Outlook, Gmail, on phones and in dark mode."),
     ("Check the words", "comply_check_message", "Check the words against spam and privacy law."),
-    ("Set up sending", "deliver_send_requirements", "Get the headers your sender needs, then check the domain's DNS with deliver_check_dns."),
+    ("Set up sending", "deliver_send_requirements", "Get the headers your sender needs, then check the domain's DNS with deliver_check_dns and the sending code with deliver_scan_comms_code."),
 ]
 
 

@@ -140,6 +140,7 @@ design_compile(layout, dialect)               # repeat until the verdict is not 
 comply_check_message(subject, body, consent)
 deliver_send_requirements(provider)           # if your app sends its own mail
 deliver_check_dns(domain)                     # then check the sending domain
+deliver_scan_comms_code(files)                # and the code that sends
 ```
 
 ## Background

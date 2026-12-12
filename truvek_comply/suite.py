@@ -34,7 +34,7 @@ TOOL_CACHE_SECONDS = 300
 COMPLY_PREFIX = "comply_"
 
 INSTRUCTIONS = """Truvek is a suite of tools for AI agents that send email.
-The loop: build the email with design_compile (or check existing HTML with design_lint), fix findings until the verdict is not "block", check the content with comply_check_message, then call deliver_send_requirements and deliver_check_dns if your app sends its own mail.
+The loop: build the email with design_compile (or check existing HTML with design_lint), fix findings until the verdict is not "block", check the content with comply_check_message, then call deliver_send_requirements and deliver_check_dns if your app sends its own mail, and deliver_scan_comms_code on the code that sends it.
 Every tool returns verdict, findings (rule, title, scope, line, fix) and next_tool, the tool to call next."""
 
 # Comply's tools, keyed by their name on /comply/mcp.
