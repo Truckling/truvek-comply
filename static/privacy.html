@@ -41,8 +41,8 @@
 <section>
   <div class="wrap policy">
     <h1>Privacy</h1>
-    <p class="lede">Truvek checks the emails you send it and keeps none of them. This page covers the hosted servers at truvek.io/mcp, truvek.io/comply/mcp and design.truvek.io/mcp, the <code>/check</code> API and this website.</p>
-    <p class="updated">Last updated 1 December 2026.</p>
+    <p class="lede">Truvek checks the emails you send it and keeps none of them. This page covers the hosted servers at truvek.io/mcp, truvek.io/comply/mcp and truvek.io/design/mcp, the <code>/check</code> API and this website.</p>
+    <p class="updated">Last updated 12 December 2026.</p>
 
     <h2>What you send us</h2>
     <p>Tool calls carry whatever your agent puts in them: subject lines, message text, email HTML, layouts, brand details, a website address to read colours from, and optional fields such as a recipient address or campaign ID.</p>
@@ -52,13 +52,14 @@
     <ul>
       <li><strong>Your IP address, only while you use it.</strong> Each server counts requests per IP address in memory to enforce the limit of 120 a minute. Each address is cleared from memory soon after it stops making requests, and is never written to disk.</li>
       <li><strong>Request logs at our host.</strong> Truvek runs on Railway. Like any host, Railway records basic details of each request (time, path, status and IP address) under its own retention policy. Request bodies are not part of those logs.</li>
-      <li><strong>Nothing else.</strong> There are no accounts, cookies, analytics or tracking scripts.</li>
+      <li><strong>Nothing else.</strong> There are no accounts, cookies, analytics or tracking scripts. We don't sell or share data with anyone for advertising.</li>
     </ul>
 
     <h2>Who else sees it</h2>
     <ul>
       <li><strong>The website you point the brand tool at.</strong> <code>design_extract_brand</code> fetches the public web page and stylesheets at the address you give it, from our server, so that site sees a request from Truvek.</li>
-      <li><strong>Between our own servers.</strong> On truvek.io/mcp, Design calls are passed to the Design server over Railway's private network, with your IP address so the rate limit applies to you rather than to us.</li>
+      <li><strong>Public DNS resolvers.</strong> <code>deliver_check_dns</code> looks up the domain you give it through Cloudflare (1.1.1.1) and Google (8.8.8.8), so they see that domain name. They don't see your IP address or anything else in the call.</li>
+      <li><strong>Between our own servers.</strong> On truvek.io/mcp and truvek.io/design/mcp, Design calls are passed to the Design server over Railway's private network, with your IP address so the rate limit applies to you rather than to us.</li>
       <li><strong>Google Fonts.</strong> These pages load their fonts from Google, which sees your browser's IP address.</li>
     </ul>
 
