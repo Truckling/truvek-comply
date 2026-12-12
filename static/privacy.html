@@ -41,7 +41,7 @@
 <section>
   <div class="wrap policy">
     <h1>Privacy</h1>
-    <p class="lede">Truvek checks the emails you send it and keeps none of them. This page covers the hosted servers at truvek.io/mcp, truvek.io/comply/mcp and truvek.io/design/mcp, the <code>/check</code> API and this website.</p>
+    <p class="lede">Truvek checks the emails you send it and keeps none of them. This page covers the hosted servers at truvek.io/mcp, truvek.io/comply/mcp, truvek.io/design/mcp and truvek.io/deliver/mcp, the <code>/check</code> API and this website.</p>
     <p class="updated">Last updated 12 December 2026.</p>
 
     <h2>What you send us</h2>
@@ -59,7 +59,7 @@
     <ul>
       <li><strong>The website you point the brand tool at.</strong> <code>design_extract_brand</code> fetches the public web page and stylesheets at the address you give it, from our server, so that site sees a request from Truvek.</li>
       <li><strong>Public DNS resolvers.</strong> <code>deliver_check_dns</code> looks up the domain you give it through Cloudflare (1.1.1.1) and Google (8.8.8.8), so they see that domain name. They don't see your IP address or anything else in the call.</li>
-      <li><strong>Between our own servers.</strong> On truvek.io/mcp and truvek.io/design/mcp, Design calls are passed to the Design server over Railway's private network, with your IP address so the rate limit applies to you rather than to us.</li>
+      <li><strong>Between our own servers.</strong> On truvek.io/mcp, truvek.io/design/mcp and truvek.io/deliver/mcp, Design and Deliver calls are passed to the Design server over Railway's private network, with your IP address so the rate limit applies to you rather than to us.</li>
       <li><strong>Google Fonts.</strong> These pages load their fonts from Google, which sees your browser's IP address.</li>
     </ul>
 

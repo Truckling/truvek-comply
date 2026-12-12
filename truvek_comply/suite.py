@@ -5,6 +5,8 @@ One connection gives an agent every Truvek tool:
   comply_*                Truvek Comply, run in this process (the same functions as /comply/mcp)
   design_*, deliver_*     Truvek Design, forwarded to the Design service
 
+It also builds https://truvek.io/deliver/mcp: the deliver_* tools only, relayed the same way.
+
 Comply and Design stay separate services in separate languages. Nothing is
 ported between them: this module only relays MCP calls. The per-product
 endpoints (/comply/mcp here, https://design.truvek.io/mcp) keep working unchanged.
@@ -210,6 +212,42 @@ async def _call_tool(ctx, params) -> CallToolResult:
         return CallToolResult(content=content, structured_content=structured, is_error=bool(result.get("isError")))
 
     return _text_result({"error": f"Unknown tool {name}. Truvek tools start with design_, deliver_ or comply_."}, True)
+
+
+# ---- https://truvek.io/deliver/mcp: Deliver's tools only ----
+# Deliver's tools live in the Design service. This endpoint lists and relays only those, for
+# agents that just need sending setup. Nothing from Design's email tools or Comply shows here.
+
+DELIVER_PREFIX = "deliver_"
+
+DELIVER_INSTRUCTIONS = """Truvek Deliver checks that an app sending its own email will get it delivered.
+The loop: deliver_send_requirements for the headers and send code your provider needs, deliver_check_dns on the sending domain, then deliver_scan_comms_code on the code that sends.
+Every tool returns verdict, findings (rule, title, scope, line, fix) and next_tool, the tool to call next. Every Truvek tool, including email design and spam law checks, is on https://truvek.io/mcp."""
+
+
+async def deliver_tools() -> list[Tool]:
+    return [Tool.model_validate(t) for t in await design.list_tools() if t.get("name", "").startswith(DELIVER_PREFIX)]
+
+
+async def _deliver_list_tools(ctx, params) -> ListToolsResult:
+    return ListToolsResult(tools=await deliver_tools())
+
+
+async def _deliver_call_tool(ctx, params) -> CallToolResult:
+    if not params.name.startswith(DELIVER_PREFIX):
+        return _text_result({"error": f"Unknown tool {params.name}. This endpoint has the deliver_ tools only. Every Truvek tool is on https://truvek.io/mcp."}, True)
+    return await _call_tool(ctx, params)
+
+
+deliver_server = Server(
+    "truvek-deliver",
+    version="1.0.0",
+    title="Truvek Deliver",
+    instructions=DELIVER_INSTRUCTIONS,
+    website_url="https://truvek.io/#deliver",
+    on_list_tools=_deliver_list_tools,
+    on_call_tool=_deliver_call_tool,
+)
 
 
 suite_server = Server(
