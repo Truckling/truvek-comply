@@ -149,22 +149,27 @@ try:
     # Two MCP endpoints in one app:
     #   /comply/mcp  Comply only, original tool names (check_message and the rest)
     #   /mcp         every Truvek tool: comply_* here, design_* relayed to Truvek Design
+    #   /deliver/mcp deliver_* only, relayed to Truvek Design (where those tools live)
+    # (/design/mcp is a raw relay route registered above.)
     comply_app = mcp.streamable_http_app(streamable_http_path="/comply/mcp", transport_security=transport_security)
     suite_app = _suite.suite_server.streamable_http_app(streamable_http_path="/mcp", transport_security=transport_security)
+    deliver_app = _suite.deliver_server.streamable_http_app(streamable_http_path="/deliver/mcp", transport_security=transport_security)
 
     @asynccontextmanager
     async def lifespan(app):
         async with AsyncExitStack() as stack:
             await stack.enter_async_context(comply_app.router.lifespan_context(comply_app))
             await stack.enter_async_context(suite_app.router.lifespan_context(suite_app))
+            await stack.enter_async_context(deliver_app.router.lifespan_context(deliver_app))
             yield
 
     suite_routes = [r for r in suite_app.routes if getattr(r, "path", "") == "/mcp"]
-    site = Starlette(routes=list(comply_app.routes) + suite_routes, lifespan=lifespan)
+    deliver_routes = [r for r in deliver_app.routes if getattr(r, "path", "") == "/deliver/mcp"]
+    site = Starlette(routes=list(comply_app.routes) + suite_routes + deliver_routes, lifespan=lifespan)
     # Per-IP rate limit (RATE_LIMIT_PER_MIN, default 120) on every path, and a 1 MB body cap.
     # On Railway the caller's IP is read from X-Real-IP automatically (see limits.py).
     app = LimitsMiddleware(site)
-    print("[truvek-comply] streamable_http_app OK (/mcp suite, /comply/mcp)", flush=True)
+    print("[truvek-comply] streamable_http_app OK (/mcp suite, /comply/mcp, /deliver/mcp)", flush=True)
 except Exception as e:
     print(f"[truvek-comply] ERROR creating app: {e}", flush=True)
     traceback.print_exc()
