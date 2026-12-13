@@ -13,6 +13,7 @@
     .policy { max-width: 68ch; }
     .policy h2 { margin-top: 40px; }
     .policy h2:first-of-type { margin-top: 0; }
+    .policy h3 { font-size: 20px; font-weight: 700; margin-top: 28px; margin-bottom: 8px; }
     .policy p, .policy li { margin-bottom: 12px; }
     .policy ul { padding-left: 20px; }
     .policy code { font-size: 14px; overflow-wrap: anywhere; }
@@ -41,21 +42,23 @@
 <section>
   <div class="wrap policy">
     <h1>Privacy</h1>
-    <p class="lede">Truvek checks the emails you send it and keeps none of them. This page covers the hosted servers at truvek.io/mcp, truvek.io/comply/mcp, truvek.io/design/mcp and truvek.io/deliver/mcp, the <code>/check</code> API and this website.</p>
-    <p class="updated">Last updated 12 December 2026.</p>
+    <p class="lede">Truvek's free tools check the emails you send them and keep none of them. Truvek Deliver, the paid send service at deliver.truvek.io, keeps the records it needs to stop bad sends, and none of them hold an email address or an email's content. This page covers the free tools at truvek.io/mcp, truvek.io/comply/mcp, truvek.io/design/mcp and truvek.io/deliver/mcp, the <code>/check</code> API, Truvek Deliver and this website.</p>
+    <p class="updated">Last updated 13 December 2026.</p>
 
-    <h2>What you send us</h2>
+    <h2>The free tools</h2>
+
+    <h3>What you send us</h3>
     <p>Tool calls carry whatever your agent puts in them: subject lines, message text, email HTML, layouts, brand details, a website address to read colours from, source code and config files to scan, and optional fields such as a recipient address or campaign ID.</p>
     <p>We use that content to answer the call and nothing else. It is not written to disk, not logged, not used to train models and not shared. Once the answer is sent, it is gone. If a file you send for scanning holds a key, the answer shows it masked, never in full.</p>
 
-    <h2>What we keep</h2>
+    <h3>What we keep</h3>
     <ul>
       <li><strong>Your IP address, only while you use it.</strong> Each server counts requests per IP address in memory to enforce the limit of 120 a minute. Each address is cleared from memory soon after it stops making requests, and is never written to disk.</li>
       <li><strong>Request logs at our host.</strong> Truvek runs on Railway. Like any host, Railway records basic details of each request (time, path, status and IP address) under its own retention policy. Request bodies are not part of those logs.</li>
-      <li><strong>Nothing else.</strong> There are no accounts, cookies, analytics or tracking scripts. We don't sell or share data with anyone for advertising.</li>
+      <li><strong>Nothing else.</strong> The free tools have no accounts. There are no cookies, analytics or tracking scripts on any Truvek page. We don't sell or share data with anyone for advertising.</li>
     </ul>
 
-    <h2>Who else sees it</h2>
+    <h3>Who else sees it</h3>
     <ul>
       <li><strong>The website you point the brand tool at.</strong> <code>design_extract_brand</code> fetches the public web page and stylesheets at the address you give it, from our server, so that site sees a request from Truvek.</li>
       <li><strong>Public DNS resolvers.</strong> <code>deliver_check_dns</code> looks up the domain you give it through Cloudflare (1.1.1.1) and Google (8.8.8.8), so they see that domain name. They don't see your IP address or anything else in the call.</li>
@@ -63,8 +66,62 @@
       <li><strong>Google Fonts.</strong> These pages load their fonts from Google, which sees your browser's IP address.</li>
     </ul>
 
+    <h2>Truvek Deliver</h2>
+    <p>Deliver sits between a business's app and its email provider and refuses sends that would cause harm: to people who have unsubscribed, bounced or complained, marketing without recorded consent, duplicates and runaway loops. A business has to have a Deliver account to use it.</p>
+    <p>Two kinds of people are involved. <strong>Account holders</strong> are the businesses that use Deliver. <strong>Recipients</strong> are the people those businesses email. For recipients, we act for the account holder: the account holder decides who to email and why, and is responsible to its recipients under privacy law. We handle recipient information only to provide Deliver to that account holder.</p>
+
+    <h3>What we keep about account holders</h3>
+    <ul>
+      <li><strong>Your account name</strong>, and the name and email address you give us when we set up your account. Contact details sit in our correspondence with you, not in the Deliver database.</li>
+      <li><strong>Your Deliver API keys</strong>, stored only as a one-way hash and the first few characters. We show a key once, when it is created, and can't show it again.</li>
+      <li><strong>Your Resend API key and webhook signing secret</strong>, encrypted with AES-256-GCM. They are decrypted only to send your email and check Resend's webhooks, and never shown or logged.</li>
+      <li><strong>A record of admin actions on your account</strong>: what was done, by whom, when and why. For example, a key created or a paused account restarted.</li>
+    </ul>
+
+    <h3>What we keep about recipients</h3>
+    <p>We never store a recipient's email address. Each address is replaced with a keyed hash: a code made with a secret key and your account's ID, which can't be turned back into the address. Because your account ID is part of it, the same person gets an unrelated code at every account, so nobody can link a recipient across businesses. Against that code we keep:</p>
+    <ul>
+      <li><strong>Suppressions:</strong> that an address bounced permanently, made a spam complaint, unsubscribed or was blocked by the account holder, and when.</li>
+      <li><strong>Consent records:</strong> opted in or out, the legal basis, the source (such as a signup form), the time, and any evidence the account holder sends us. Evidence is stored as sent, so account holders should send only what they need to prove consent.</li>
+      <li><strong>Send records:</strong> for each send or refused send, the recipient code, a keyed hash of the subject line, the sender address, whether it was transactional or marketing, the outcome, Resend's message ID and the time.</li>
+      <li><strong>Delivery events from Resend:</strong> the event type (hard bounce, soft bounce, complaint), the recipient code and the time. We don't keep Resend's message, which names the recipient.</li>
+    </ul>
+
+    <h3>What we never keep</h3>
+    <p>The body of any email, its subject line and any recipient's email address. Email content passes through Deliver's memory on its way to Resend and is gone once Resend answers. Request bodies are never logged.</p>
+
+    <h3>Who else sees it</h3>
+    <ul>
+      <li><strong>Resend.</strong> Each account holder connects its own Resend account. Resend receives each email in full so it can deliver it, under the account holder's own agreement with Resend.</li>
+      <li><strong>Railway, our host.</strong> Deliver runs on Railway, and its data is stored in Railway's US West region in California. Recipient information is stored there only as the codes described above. Railway's request logs record time, path, status and IP address, never request bodies.</li>
+    </ul>
+
+    <h3>Where it is stored</h3>
+    <p>In the United States, at Railway's US West region. If you are in Australia, this means your information is held overseas. We choose and set up our host to protect it as this page describes.</p>
+
+    <h3>How long we keep it</h3>
+    <p>For as long as the account is open. When an account holder asks us to close their account, we delete the account and everything held for it: keys, provider credentials, suppressions, consent records, send records and delivery events. Copies in our host's backups are deleted as those backups expire, within 90 days. The record of admin actions is kept, without the account it belonged to.</p>
+
+    <h3>How it is protected</h3>
+    <ul>
+      <li>Every account's records are kept separate, and every request is checked against the account its API key belongs to.</li>
+      <li>Provider credentials are encrypted. Recipient addresses and subject lines are only ever stored as keyed hashes.</li>
+      <li>There is no admin website. Admin tasks are done only from inside the service, over an authenticated connection.</li>
+      <li>Every request is rate limited, and nothing about an email's content is written to logs.</li>
+    </ul>
+
+    <h3>If something goes wrong</h3>
+    <p>If we have a data breach that is likely to cause serious harm, we will tell the affected account holders and the Office of the Australian Information Commissioner, as the Notifiable Data Breaches scheme requires. We will also give account holders what they need to meet their own obligations to their recipients.</p>
+
+    <h3>Your choices</h3>
+    <ul>
+      <li><strong>Account holders</strong> can ask to see or correct what we hold about them, or to close their account, by writing to <a href="mailto:privacy@truvek.io">privacy@truvek.io</a>.</li>
+      <li><strong>Recipients</strong> should contact the business that emailed them. We can't find a recipient's records without that business, because we don't hold email addresses.</li>
+      <li><strong>Complaints:</strong> write to us first. If you're not satisfied with our answer, you can complain to the <a href="https://www.oaic.gov.au/privacy/privacy-complaints">Office of the Australian Information Commissioner</a>.</li>
+    </ul>
+
     <h2>Running it yourself</h2>
-    <p>Both servers are open source under the MIT licence. Installed locally, Truvek Comply keeps an evidence log on your own machine: a fingerprint of each message, its verdict and the rules that fired. That log never leaves your machine, and the hosted server does not keep one.</p>
+    <p>Truvek Design and Truvek Comply are open source under the MIT licence. Installed locally, Truvek Comply keeps an evidence log on your own machine: a fingerprint of each message, its verdict and the rules that fired. That log never leaves your machine, and the hosted server does not keep one.</p>
 
     <h2>Questions</h2>
     <p>Open an issue on <a href="https://github.com/Truckling/truvek-comply/issues">GitHub</a>. If this policy changes, this page changes first, with a new date.</p>
